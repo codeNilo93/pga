@@ -1,5 +1,5 @@
 clusterName: pega-platform
-version: 8.18.13
+version: 8.19.11
 nodeCount: 3
 storageClassName: local-path 
 storageSize: 30Gi
