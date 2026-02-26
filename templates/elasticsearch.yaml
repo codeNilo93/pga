@@ -24,7 +24,6 @@ spec:
               memory: {{ .Values.memoryLimit }}
               cpu: {{ .Values.cpuLimit }}
     volumeClaimTemplates:
-
     - metadata:
         name: elasticsearch-data # Nicht ändern, ECK erwartet diesen Namen
       spec:
