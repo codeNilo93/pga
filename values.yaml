@@ -1,0 +1,16 @@
+clusterName: pega-platform
+version: 8.18.13
+nodeCount: 3
+storageClassName: local-path 
+storageSize: 30Gi
+cpuLimit: 2
+memoryLimit: 8Gi
+
+podSecurityContext:
+  runAsNonRoot: true
+
+image:
+  # Pfad im Artifactory, ZU KLÄREN
+  repository: "ARTIFACTORY-PFAD"
+  # Name des Kubernetes-Secrets, ZU KLÄREN
+  pullSecret: "artifactory-credentials"

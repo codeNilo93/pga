@@ -1,0 +1,5 @@
+apiVersion: v2
+name: my-elk-chart
+description: Ein Helm Chart für einen 3-Node Elasticsearch Cluster via ECK
+version: 1.1.0
+appVersion: "8.18.13"

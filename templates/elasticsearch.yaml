@@ -1,0 +1,36 @@
+apiVersion: elasticsearch.k8s.elastic.co/v1
+kind: Elasticsearch
+metadata:
+  name: {{ .Values.clusterName }}
+spec:
+  version: {{ .Values.version }}
+  nodeSets:
+  - name: default
+    count: {{ .Values.nodeCount }}
+    config:
+      # Empfohlen für kleine 3-Node Cluster
+      node.store.allow_mmap: false
+    podTemplate:
+      spec:
+        securityContext:
+          {{- toYaml .Values.podSecurityContext | nindent 10 }}
+        containers:
+        - name: elasticsearch
+          resources:
+            limits:
+              memory: {{ .Values.memoryLimit }}
+              cpu: {{ .Values.cpuLimit }}
+            requests:
+              memory: {{ .Values.memoryLimit }}
+              cpu: {{ .Values.cpuLimit }}
+    volumeClaimTemplates:
+
+    - metadata:
+        name: elasticsearch-data # Nicht ändern, ECK erwartet diesen Namen
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: {{ .Values.storageSize }}
+        storageClassName: {{ .Values.storageClassName }}
