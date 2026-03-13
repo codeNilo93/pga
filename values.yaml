@@ -6,11 +6,25 @@ storageSize: 30Gi
 cpuLimit: 2
 memoryLimit: 8Gi
 
-podSecurityContext:
-  runAsNonRoot: true
-
 image:
   # Pfad im Artifactory, ZU KLÄREN
   repository: "ARTIFACTORY-PFAD"
   # Name des Kubernetes-Secrets, ZU KLÄREN
   pullSecret: "artifactory-credentials"
+
+podSecurityContext:
+  runAsNonRoot: true
+
+
+
+networkPolicy:
+  enabled: true
+  
+  httpPort: 9200       
+  transportPort: 9300  
+  ingress:
+
+    allowSameNamespace: false
+
+    operatorNamespaceLabel:
+      kubernetes.io/metadata.name: elastic-system

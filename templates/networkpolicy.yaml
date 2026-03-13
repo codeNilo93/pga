@@ -1,0 +1,40 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.clusterName }}-network-policy
+  labels:
+    app: elasticsearch
+    cluster: {{ .Values.clusterName }}
+spec:
+  podSelector:
+    matchLabels:
+      elasticsearch.k8s.elastic.co/cluster-name: {{ .Values.clusterName }}
+  
+  policyTypes:
+  - Ingress # Wir filtern nur den EINGEHENDEN Traffic
+  
+  ingress:
+  - ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicy.transportPort }}
+    from:
+    - podSelector:
+        matchLabels:
+          elasticsearch.k8s.elastic.co/cluster-name: {{ .Values.clusterName }}
+
+  - ports:
+    - protocol: TCP
+      port: {{ .Values.networkPolicy.httpPort }}
+    from:
+    
+    {{- if .Values.networkPolicy.ingress.allowSameNamespace }}
+    - podSelector: {}
+    {{- end }}
+    
+    {{- if .Values.networkPolicy.ingress.operatorNamespaceLabel }}
+    - namespaceSelector:
+        matchLabels:
+          {{- toYaml .Values.networkPolicy.ingress.operatorNamespaceLabel | nindent 10 }}
+    {{- end }}
+{{- end }}
