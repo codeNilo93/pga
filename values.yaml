@@ -1,4 +1,5 @@
 clusterName: pega-platform
+namespace: elastic         # NEU: Der Ziel-Namespace
 version: 8.19.11
 nodeCount: 3
 storageClassName: local-path 
@@ -12,19 +13,25 @@ image:
   # Name des Kubernetes-Secrets, ZU KLÄREN
   pullSecret: "artifactory-credentials"
 
+# Sicherheits-Einstellungen für den gesamten Pod
 podSecurityContext:
   runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
 
-
+# WIEDER DA: Strikte Sicherheits-Einstellungen für den Elasticsearch Container
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  privileged: false
+  capabilities:
+    drop:
+      - ALL
 
 networkPolicy:
   enabled: true
-  
   httpPort: 9200       
   transportPort: 9300  
   ingress:
-
     allowSameNamespace: false
-
     operatorNamespaceLabel:
       kubernetes.io/metadata.name: elastic-system

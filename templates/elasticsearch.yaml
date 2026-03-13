@@ -2,8 +2,13 @@ apiVersion: elasticsearch.k8s.elastic.co/v1
 kind: Elasticsearch
 metadata:
   name: {{ .Values.clusterName }}
+  namespace: {{ .Values.namespace }} # NEU: Chart landet sicher im richtigen Namespace
 spec:
   version: {{ .Values.version }}
+  
+  # NEU: Das Image kommt sicher aus dem Artifactory
+  image: "{{ .Values.image.repository }}:{{ .Values.version }}"
+  
   nodeSets:
   - name: default
     count: {{ .Values.nodeCount }}
@@ -12,10 +17,20 @@ spec:
       node.store.allow_mmap: false
     podTemplate:
       spec:
+        # NEU: Das Passwort (Secret) für euer Artifactory wird hier übergeben
+        {{- if .Values.image.pullSecret }}
+        imagePullSecrets:
+        - name: {{ .Values.image.pullSecret }}
+        {{- end }}
+        
         securityContext:
           {{- toYaml .Values.podSecurityContext | nindent 10 }}
+        
         containers:
         - name: elasticsearch
+          # NEU: Die harten BSI-Rechte für den Container selbst
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           resources:
             limits:
               memory: {{ .Values.memoryLimit }}
